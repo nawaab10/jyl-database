@@ -51,7 +51,7 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
  <input id="email" type="email" placeholder="Your email">
  <label>Password</label>
  <input id="password" type="password" placeholder="Your password">
- <button onclick="login()">Login / Gal</button>
+ <button onclick="login()">Login / Gal</button> <button type="button" onclick="resetPassword()">Forgot Password?</button>
  <div id="loginMessage"></div>
 </section>
 
@@ -314,7 +314,43 @@ db.auth.onAuthStateChange((event,session)=>{
   document.getElementById("app").classList.add("hidden");
  }
 });
+async function resetPassword() {
+  const email = document.getElementById("email").value.trim();
 
+  if (!email) {
+    alert("Please enter your email first.");
+    return;
+  }
+
+  const { error } = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + window.location.pathname
+  });
+
+  if (error) {
+    alert(error.message);
+  } else {
+    alert("Password reset link sent. Check your Gmail.");
+  }
+}
+
+db.auth.onAuthStateChange((event) => {
+  if (event === "PASSWORD_RECOVERY") {
+    setTimeout(async () => {
+      const newPassword = prompt("Enter your new password:");
+      if (!newPassword) return;
+
+      const { error } = await db.auth.updateUser({
+        password: newPassword
+      });
+
+      if (error) {
+        alert(error.message);
+      } else {
+        alert("Password changed successfully!");
+      }
+    }, 0);
+  }
+});
 checkSession();
 </script>
 </body>
