@@ -175,11 +175,15 @@ async function checkSession(){
  .eq("id",session.user.id)
  .single();
 
- if(error||!profile||!["owner","admin"].includes(profile.role)){
+ if(error || !profile || !["owner","admin"].includes(profile.role)){
+  console.log("PROFILE ERROR:", error);
+  console.log("PROFILE DATA:", profile);
+  alert("Profile check failed. Open browser Console (F12) to see details.");
   await db.auth.signOut();
-  document.getElementById("loginMessage").textContent=
-  "Account profile or permission not found. Contact the JYL owner.";
+  document.getElementById("loginMessage").textContent =
+    "Account profile or permission not found. Contact the JYL owner.";
   return;
+}
  }
 
  document.getElementById("login").classList.add("hidden");
