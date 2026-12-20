@@ -99,8 +99,8 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
       <input id="coachName">
       <label>Management / Maamulka</label>
       <input id="management">
-      <button type="submit">Save Team</button>
-      <button type="button" class="gray" onclick="hideForm('teamForm')">Cancel</button>
+      <button type="submit" id="teamSubmitBtn">Save Team</button>
+      <button type="button" class="gray" onclick="cancelTeamEdit()">Cancel</button>
     </form>
     <div id="teamsList" class="team-grid"></div>
   </section>
@@ -169,6 +169,7 @@ let selectedTeamId = null;
 let playerView = "table";
 let language = "en";
 let editingPlayerId = null;
+let editingTeamId = null;
 
 function say(message){ document.getElementById("message").textContent = message || ""; }
 function safe(value){
@@ -245,11 +246,32 @@ function renderTeams(){
       <div class="small">${t.founded_year ? "Founded: " + safe(t.founded_year) + " · " : ""}${count} Players</div>
       <div class="actions" style="margin-top:12px">
         <button onclick="openTeam('${t.id}')">View Team</button>
+        <button class="blue" onclick="editTeam('${t.id}')">Edit Team</button>
         <button class="red" onclick="deleteTeam('${t.id}')">Delete</button>
       </div>
     </article>`;
   }).join("");
 }
+function editTeam(id){
+  const team = teams.find(t => t.id === id);
+  if(!team) return;
+  editingTeamId = id;
+  document.getElementById("teamName").value = team.team_name || "";
+  document.getElementById("foundedYear").value = team.founded_year ?? "";
+  document.getElementById("teamLocation").value = team.location || "";
+  document.getElementById("coachName").value = team.coach_name || "";
+  document.getElementById("management").value = team.management || "";
+  document.getElementById("teamForm").classList.remove("hidden");
+  document.getElementById("teamSubmitBtn").textContent = "Update Team";
+  document.getElementById("teamForm").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function cancelTeamEdit(){
+  editingTeamId = null;
+  document.getElementById("teamForm").reset();
+  document.getElementById("teamSubmitBtn").textContent = "Save Team";
+  hideForm("teamForm");
+}
+
 function openTeam(id){
   selectedTeamId = id;
   document.getElementById("teamDetails").classList.remove("hidden");
@@ -366,17 +388,23 @@ function renderTeamPlayers(){
 }
 document.getElementById("teamForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  const {error} = await db.from("teams").insert({
+  const teamData = {
     team_name:document.getElementById("teamName").value.trim(),
     founded_year:document.getElementById("foundedYear").value ? Number(document.getElementById("foundedYear").value) : null,
     location:document.getElementById("teamLocation").value.trim() || null,
     coach_name:document.getElementById("coachName").value.trim() || null,
     management:document.getElementById("management").value.trim() || null
-  });
-  if(error){ say("Team save error: " + error.message); return; }
+  };
+  const result = editingTeamId
+    ? await db.from("teams").update(teamData).eq("id",editingTeamId)
+    : await db.from("teams").insert(teamData);
+  if(result.error){ say("Team save error: " + result.error.message); return; }
+  editingTeamId = null;
   e.target.reset();
+  document.getElementById("teamSubmitBtn").textContent = "Save Team";
   hideForm("teamForm");
   await loadData();
+  say("Xogta kooxda si guul leh ayaa loo kaydiyey.");
 });
 document.getElementById("playerForm").addEventListener("submit",async e=>{
   e.preventDefault();
