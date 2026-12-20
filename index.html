@@ -34,6 +34,8 @@ label{font-size:13px;font-weight:bold}
 .team-card h3,.player-card h3{margin:4px 0 8px}
 .team-logo{width:88px;height:88px;object-fit:contain;border-radius:14px;border:1px solid #e2e8f0;background:#fff;padding:5px;margin-bottom:9px}
 .profile-logo{width:120px;height:120px;object-fit:contain;border:1px solid #e2e8f0;border-radius:16px;background:#fff;padding:7px}
+.player-photo{width:76px;height:76px;object-fit:cover;border-radius:50%;border:2px solid #e2e8f0;background:#fff;margin-bottom:8px}
+.profile-player-photo{width:150px;height:150px;object-fit:cover;border-radius:16px;border:1px solid #e2e8f0;background:#fff;margin:8px 0}
 .team-card .team-meta{font-size:13px;color:#64748b}
 .player-card .number{font-size:25px;font-weight:900;color:var(--blue)}
 .player-card .player-meta{font-size:13px;color:#64748b;line-height:1.6}
@@ -174,6 +176,13 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
         <button type="button" class="gray" onclick="closePlayerProfile()">Close</button>
       </div>
       <div id="playerProfileContent"></div>
+      <div class="form-box">
+        <strong>Player Photo / Sawirka Ciyaaryahanka</strong>
+        <label for="playerPhotoFile">Choose Photo / Dooro sawir</label>
+        <input id="playerPhotoFile" type="file" accept="image/png,image/jpeg,image/webp">
+        <button type="button" onclick="uploadPlayerPhoto()">Upload Photo</button>
+        <button type="button" class="gray" onclick="removePlayerPhoto()">Remove Photo</button>
+      </div>
       <button type="button" onclick="editPlayerFromProfile()">Edit Player</button>
     </section>
   </section>
@@ -376,7 +385,9 @@ function setPlayerView(view){
 function viewPlayer(id){
   const p = players.find(item => item.id === id);
   if(!p) return;
+  document.getElementById("playerPhotoFile").value = "";
   document.getElementById("playerProfileContent").innerHTML = `
+    ${p.photo_url ? `<img class="profile-player-photo" src="${safe(p.photo_url)}" alt="Player photo">` : '<div class="small">No player photo uploaded / Weli sawir lama gelin.</div>'}
     <h3>${safe(p.full_name)}</h3>
     <p><strong>Team:</strong> ${safe(teams.find(t => t.id === p.team_id)?.team_name || "—")}</p>
     <p><strong>Jersey Number:</strong> ${p.jersey_number ? "#" + safe(p.jersey_number) : "—"}</p>
@@ -387,6 +398,38 @@ function viewPlayer(id){
   document.getElementById("playerProfile").dataset.playerId = id;
   document.getElementById("playerProfile").classList.remove("hidden");
   document.getElementById("playerProfile").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function uploadPlayerPhoto(){
+  const id = document.getElementById("playerProfile").dataset.playerId;
+  const p = players.find(item => item.id === id);
+  const input = document.getElementById("playerPhotoFile");
+  const file = input.files && input.files[0];
+  if(!p){ say("Marka hore fur Player Profile."); return; }
+  if(!file){ say("Fadlan dooro sawirka ciyaaryahanka."); return; }
+  if(!["image/png","image/jpeg","image/webp"].includes(file.type)){ say("Isticmaal sawir PNG, JPG ama WEBP."); return; }
+  if(file.size > 5 * 1024 * 1024){ say("Sawirku waa inuu ka yaraadaa 5 MB."); return; }
+  const ext = file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"") || "jpg";
+  const path = `player-photos/${id}/photo-${Date.now()}.${ext}`;
+  say("Sawirka ciyaaryahanka waa la gelinayaa...");
+  const {error:uploadError} = await db.storage.from("team-logos").upload(path,file,{upsert:true,contentType:file.type});
+  if(uploadError){ say("Player photo upload error: " + uploadError.message); return; }
+  const {data:urlData} = db.storage.from("team-logos").getPublicUrl(path);
+  const {error:updateError} = await db.from("players").update({photo_url:urlData.publicUrl}).eq("id",id);
+  if(updateError){ say("Player photo save error: " + updateError.message); return; }
+  input.value = "";
+  await loadData();
+  viewPlayer(id);
+  say("Sawirka ciyaaryahanka si guul leh ayaa loo kaydiyey.");
+}
+async function removePlayerPhoto(){
+  const id = document.getElementById("playerProfile").dataset.playerId;
+  if(!id) return;
+  if(!confirm("Remove this player photo? / Ma ka saareysaa sawirka ciyaaryahanka?")) return;
+  const {error} = await db.from("players").update({photo_url:null}).eq("id",id);
+  if(error){ say("Player photo remove error: " + error.message); return; }
+  await loadData();
+  viewPlayer(id);
+  say("Sawirka ciyaaryahanka waa laga saaray.");
 }
 function closePlayerProfile(){
   document.getElementById("playerProfile").classList.add("hidden");
@@ -436,6 +479,7 @@ function renderTeamPlayers(){
       </td>
     </tr>`).join("")}</tbody></table></div>`;
   cardsBox.innerHTML = list.map(p => `<article class="player-card">
+    ${p.photo_url ? `<img class="player-photo" src="${safe(p.photo_url)}" alt="${safe(p.full_name)}">` : ''}
     <div class="number">${p.jersey_number ? "#" + safe(p.jersey_number) : "JYL"}</div>
     <h3>${safe(p.full_name)}</h3>
     <div class="player-meta">
