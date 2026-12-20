@@ -1,5 +1,4 @@
-
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -11,348 +10,375 @@
 :root{--green:#16a34a;--blue:#2563eb;--dark:#14213d;--bg:#f4f7fb}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--dark)}
-header{background:linear-gradient(120deg,var(--green),var(--blue));color:white;padding:25px 18px}
+header{background:linear-gradient(120deg,var(--green),var(--blue));color:white;padding:22px 18px}
 .brand{font-size:27px;font-weight:900}
-header p{font-size:13px}
-.container{max-width:850px;margin:auto;padding:16px}
+header p{font-size:13px;margin-bottom:0}
+.container{max-width:1000px;margin:auto;padding:16px}
 .card{background:white;padding:18px;border-radius:15px;margin-bottom:16px;box-shadow:0 3px 15px #0000000c}
 h2{font-size:19px;margin-top:0}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .stat{background:var(--green);color:white;padding:18px;border-radius:13px}
 .stat.blue{background:var(--blue)}
 .stat strong{display:block;font-size:30px;margin-top:8px}
-button{border:0;border-radius:9px;padding:12px 15px;background:var(--green);color:white;font-weight:bold;margin:3px;cursor:pointer}
-.blue{background:var(--blue)}
-.gray{background:#64748b}
-.red{background:#dc2626}
+button{border:0;border-radius:9px;padding:11px 14px;background:var(--green);color:white;font-weight:bold;margin:3px;cursor:pointer}
+button.blue{background:var(--blue)}button.gray{background:#64748b}button.red{background:#dc2626}
 input,select{width:100%;padding:12px;border:1px solid #d8dee9;border-radius:9px;margin:7px 0 13px;font-size:15px}
 label{font-size:13px;font-weight:bold}
 .hidden{display:none!important}
-.item{padding:13px 0;border-bottom:1px solid #eee}
 .small{font-size:13px;color:#64748b;margin-top:5px}
-.actions{display:flex;gap:7px;flex-wrap:wrap}
-.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.actions,.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.top{justify-content:space-between}
 #message,#loginMessage{font-size:13px;margin-top:12px;overflow-wrap:anywhere}
+.team-grid,.player-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.team-card,.player-card{border:1px solid #e2e8f0;border-radius:13px;padding:15px;background:#fff}
+.team-card h3,.player-card h3{margin:4px 0 8px}
+.team-card .team-meta{font-size:13px;color:#64748b}
+.player-card .number{font-size:25px;font-weight:900;color:var(--blue)}
+.player-card .player-meta{font-size:13px;color:#64748b;line-height:1.6}
+.table-wrap{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #e5e7eb;font-size:14px}
+th{background:#f8fafc}
+.view-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.view-tabs button.active{background:var(--dark)}
+.form-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin:12px 0}
+.badge{display:inline-block;background:#dcfce7;color:#166534;padding:4px 8px;border-radius:20px;font-size:12px}
 footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
+@media(max-width:520px){.container{padding:10px}.card{padding:14px}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:25px}}
 </style>
 </head>
 <body>
-
 <header>
- <div class="brand">⚽ JYL</div>
- <p>Jowhar Youth League | Football Database</p>
+  <div class="brand">⚽ JYL</div>
+  <p>Jowhar Youth League | Football Database</p>
 </header>
 
 <main class="container">
-
 <section id="login" class="card">
- <h2>JYL Owner Login</h2>
- <label>Email</label>
- <input id="email" type="email" placeholder="Your email">
- <label>Password</label>
- <input id="password" type="password" placeholder="Your password">
- <button onclick="login()">Login / Gal</button> <button type="button" onclick="resetPassword()">Forgot Password?</button>
- <div id="loginMessage"></div>
+  <h2>JYL Owner Login</h2>
+  <label>Email</label>
+  <input id="email" type="email" placeholder="Your email">
+  <label>Password</label>
+  <input id="password" type="password" placeholder="Your password">
+  <button onclick="login()">Login / Gal</button>
+  <button type="button" class="gray" onclick="resetPassword()">Forgot Password?</button>
+  <div id="loginMessage"></div>
 </section>
 
 <section id="app" class="hidden">
- <div class="top">
-  <div>
-   <strong id="welcome">JYL Dashboard</strong>
-   <div class="small" id="subtitle">Manage teams and players</div>
+  <div class="top">
+    <div>
+      <strong id="welcome">JYL Dashboard</strong>
+      <div class="small" id="subtitle">Manage teams and their players</div>
+    </div>
+    <div class="actions">
+      <button class="blue" onclick="toggleLanguage()">SO / EN</button>
+      <button class="gray" onclick="logout()">Logout</button>
+    </div>
   </div>
-  <div class="actions">
-   <button class="blue" onclick="toggleLanguage()">SO / EN</button>
-   <button class="gray" onclick="logout()">Logout</button>
+
+  <div class="stats" style="margin-top:16px">
+    <div class="stat">Total Teams<strong id="teamCount">0</strong></div>
+    <div class="stat blue">Total Players<strong id="playerCount">0</strong></div>
   </div>
- </div>
 
- <div class="stats" style="margin-top:16px">
-  <div class="stat">Total Teams<strong id="teamCount">0</strong></div>
-  <div class="stat blue">Total Players<strong id="playerCount">0</strong></div>
- </div>
+  <section class="card" style="margin-top:18px">
+    <div class="top">
+      <h2 id="teamsHeading">Teams / Kooxaha</h2>
+      <button onclick="showForm('teamForm')">+ Add Team</button>
+    </div>
 
- <div class="card" style="margin-top:18px">
-  <h2 id="teamsHeading">Teams / Kooxaha</h2>
-  <button onclick="showForm('teamForm')">+ Add Team</button>
-  <form id="teamForm" class="hidden">
-   <label>Team Name</label>
-   <input id="teamName" required>
-   <label>Founded Year</label>
-   <input id="foundedYear" type="number">
-   <label>Location</label>
-   <input id="teamLocation">
-   <label>Coach Name</label>
-   <input id="coachName">
-   <label>Management</label>
-   <input id="management">
-   <button type="submit">Save Team</button>
-   <button type="button" class="gray" onclick="hideForm('teamForm')">Cancel</button>
-  </form>
-  <div id="teamsList"></div>
- </div>
+    <form id="teamForm" class="form-box hidden">
+      <label>Team Name / Magaca kooxda</label>
+      <input id="teamName" required>
+      <label>Founded Year / Sannadka la aasaasay</label>
+      <input id="foundedYear" type="number">
+      <label>Location / Goobta</label>
+      <input id="teamLocation">
+      <label>Coach Name / Tababaraha</label>
+      <input id="coachName">
+      <label>Management / Maamulka</label>
+      <input id="management">
+      <button type="submit">Save Team</button>
+      <button type="button" class="gray" onclick="hideForm('teamForm')">Cancel</button>
+    </form>
+    <div id="teamsList" class="team-grid"></div>
+  </section>
 
- <div class="card">
-  <h2 id="playersHeading">Players / Ciyaartoyda</h2>
-  <button class="blue" onclick="showForm('playerForm')">+ Add Player</button>
-  <input id="search" placeholder="Search players and teams..." oninput="renderPlayers()">
-  <form id="playerForm" class="hidden">
-   <label>Player Name</label>
-   <input id="playerName" required>
-   <label>Team</label>
-   <select id="playerTeam" required></select>
-   <label>Jersey Number</label>
-   <input id="jersey" type="number">
-   <label>Position</label>
-   <input id="position">
-   <label>Date of Birth</label>
-   <input id="dob" type="date">
-   <label>Phone</label>
-   <input id="phone">
-   <button type="submit">Save Player</button>
-   <button type="button" class="gray" onclick="hideForm('playerForm')">Cancel</button>
-  </form>
-  <div id="playersList"></div>
- </div>
- <div id="message"></div>
+  <section id="teamDetails" class="card hidden">
+    <div class="top">
+      <div>
+        <div class="badge">TEAM DETAILS</div>
+        <h2 id="selectedTeamName" style="margin:9px 0 4px"></h2>
+        <div id="selectedTeamInfo" class="small"></div>
+      </div>
+      <button class="gray" onclick="closeTeam()">← Back to Teams</button>
+    </div>
+
+    <div class="top" style="margin-top:18px">
+      <h2 id="teamPlayersHeading">Ciyaartoyda kooxda</h2>
+      <button onclick="openPlayerForm()">+ Add Player</button>
+    </div>
+
+    <form id="playerForm" class="form-box hidden">
+      <strong id="playerFormTitle">Diiwaangeli ciyaaryahan cusub</strong>
+      <label>Player Name / Magaca ciyaaryahanka</label>
+      <input id="playerName" required>
+      <label>Jersey Number / Lambarka funaanadda</label>
+      <input id="jersey" type="number">
+      <label>Position / Booska</label>
+      <input id="position" placeholder="Goalkeeper, Defender, Midfielder, Forward">
+      <label>Date of Birth / Taariikhda dhalashada</label>
+      <input id="dob" type="date">
+      <label>Phone / Telefoon</label>
+      <input id="phone">
+      <button type="submit">Save Player</button>
+      <button type="button" class="gray" onclick="hideForm('playerForm')">Cancel</button>
+    </form>
+
+    <input id="teamPlayerSearch" placeholder="Search this team's players..." oninput="renderTeamPlayers()">
+    <div class="view-tabs">
+      <button id="tableViewBtn" class="active" onclick="setPlayerView('table')">Table View</button>
+      <button id="cardsViewBtn" class="blue" onclick="setPlayerView('cards')">Player Cards</button>
+    </div>
+    <div id="teamPlayersTable"></div>
+    <div id="teamPlayersCards" class="player-grid hidden"></div>
+  </section>
+
+  <div id="message"></div>
 </section>
 </main>
-
 <footer>JYL | Jowhar Youth League</footer>
 
 <script>
-const SUPABASE_URL =
-"https://rburlonbwoqkduydbexs.supabase.co";
+const SUPABASE_URL = "https://rburlonbwoqkduydbexs.supabase.co";
+const SUPABASE_KEY = "sb_publishable_j9tGvYk6pAW32g1Ea8oaHg_8-fRdtDV";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const SUPABASE_KEY =
-"sb_publishable_j9tGvYk6pAW32g1Ea8oaHg_8-fRdtDV";
+let teams = [];
+let players = [];
+let selectedTeamId = null;
+let playerView = "table";
+let language = "en";
 
-const db = window.supabase.createClient(
- SUPABASE_URL, SUPABASE_KEY
-);
-
-let teams=[];
-let players=[];
-let language="en";
-
-function say(text){
- document.getElementById("message").textContent=text;
-}
-
+function say(message){ document.getElementById("message").textContent = message || ""; }
 function safe(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
 }
+function showForm(id){ document.getElementById(id).classList.remove("hidden"); }
+function hideForm(id){ document.getElementById(id).classList.add("hidden"); }
 
 async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const out=document.getElementById("loginMessage");
- if(!email||!password){out.textContent="Enter email and password.";return;}
- out.textContent="Logging in...";
- const {error}=await db.auth.signInWithPassword({email,password});
- if(error){out.textContent=error.message;return;}
- await checkSession();
-}
-
-async function logout(){
- await db.auth.signOut();
- document.getElementById("app").classList.add("hidden");
- document.getElementById("login").classList.remove("hidden");
-}
-
-async function checkSession(){
- const {data:{session}}=await db.auth.getSession();
- if(!session){
-  document.getElementById("login").classList.remove("hidden");
-  document.getElementById("app").classList.add("hidden");
-  return;
- }
-
- const {data:profile,error}=await db.from("profiles")
- .select("full_name,role")
- .eq("id",session.user.id)
- .single();
-
- if(error || !profile || !["owner","admin"].includes(profile.role)){
-  console.log("PROFILE ERROR:", error);
-  console.log("PROFILE DATA:", profile);
-  alert("Profile check failed. Open browser Console (F12) to see details.");
-  await db.auth.signOut();
-  document.getElementById("loginMessage").textContent =
-    "Account profile or permission not found. Contact the JYL owner.";
-  return;
-}
-
-
- document.getElementById("login").classList.add("hidden");
- document.getElementById("app").classList.remove("hidden");
- document.getElementById("welcome").textContent=
- profile.full_name||"JYL Dashboard";
- await loadData();
-}
-
-async function loadData(){
- say("Loading...");
- const t=await db.from("teams").select("*").order("team_name");
- if(t.error){say("Teams error: "+t.error.message);return;}
- teams=t.data||[];
-
- const p=await db.from("players").select("*").order("full_name");
- if(p.error){say("Players error: "+p.error.message);return;}
- players=p.data||[];
-
- document.getElementById("teamCount").textContent=teams.length;
- document.getElementById("playerCount").textContent=players.length;
- renderTeams();
- renderPlayers();
- fillTeamSelect();
- say("Data loaded successfully.");
-}
-
-function renderTeams(){
- const box=document.getElementById("teamsList");
- if(!teams.length){box.textContent="No teams registered yet.";return;}
- box.innerHTML=teams.map(t=>`
- <div class="item">
- <strong>${safe(t.team_name)}</strong>
- <div class="small">${safe(t.location||"")}
- ${t.founded_year?" • "+safe(t.founded_year):""}</div>
- <button class="red" onclick="deleteTeam('${t.id}')">Delete</button>
- </div>`).join("");
-}
-
-function renderPlayers(){
- const q=document.getElementById("search").value.toLowerCase();
- const filtered=players.filter(p=>{
-  const team=teams.find(t=>t.id===p.team_id);
-  return (p.full_name||"").toLowerCase().includes(q)||
-  (team?.team_name||"").toLowerCase().includes(q);
- });
- const box=document.getElementById("playersList");
- if(!filtered.length){box.textContent="No players found.";return;}
- box.innerHTML=filtered.map(p=>{
-  const team=teams.find(t=>t.id===p.team_id);
-  return `<div class="item">
-  <strong>${safe(p.full_name)}</strong>
-  <div class="small">${safe(team?.team_name||"No team")} 
-  • ${safe(p.position||"No position")}
-  ${p.jersey_number?" • #"+safe(p.jersey_number):""}</div>
-  <button class="red" onclick="deletePlayer('${p.id}')">Delete</button>
-  </div>`;
- }).join("");
-}
-
-function fillTeamSelect(){
- document.getElementById("playerTeam").innerHTML=
- teams.map(t=>`<option value="${t.id}">${safe(t.team_name)}</option>`).join("");
-}
-
-function showForm(id){document.getElementById(id).classList.remove("hidden");}
-function hideForm(id){document.getElementById(id).classList.add("hidden");}
-
-document.getElementById("teamForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const {error}=await db.from("teams").insert({
-  team_name:document.getElementById("teamName").value.trim(),
-  founded_year:document.getElementById("foundedYear").value?
-  Number(document.getElementById("foundedYear").value):null,
-  location:document.getElementById("teamLocation").value.trim()||null,
-  coach_name:document.getElementById("coachName").value.trim()||null,
-  management:document.getElementById("management").value.trim()||null
- });
- if(error){say(error.message);return;}
- e.target.reset();
- hideForm("teamForm");
- await loadData();
-});
-
-document.getElementById("playerForm").addEventListener("submit",async e=>{
- e.preventDefault();
- if(!teams.length){say("Add a team first.");return;}
- const {error}=await db.from("players").insert({
-  full_name:document.getElementById("playerName").value.trim(),
-  team_id:document.getElementById("playerTeam").value,
-  jersey_number:document.getElementById("jersey").value?
-  Number(document.getElementById("jersey").value):null,
-  position:document.getElementById("position").value.trim()||null,
-  date_of_birth:document.getElementById("dob").value||null,
-  phone:document.getElementById("phone").value.trim()||null
- });
- if(error){say(error.message);return;}
- e.target.reset();
- hideForm("playerForm");
- await loadData();
-});
-
-async function deleteTeam(id){
- if(!confirm("Delete this team?"))return;
- const {error}=await db.from("teams").delete().eq("id",id);
- if(error){say(error.message);return;}
- await loadData();
-}
-
-async function deletePlayer(id){
- if(!confirm("Delete this player?"))return;
- const {error}=await db.from("players").delete().eq("id",id);
- if(error){say(error.message);return;}
- await loadData();
-}
-
-function toggleLanguage(){
- language=language==="en"?"so":"en";
- document.getElementById("teamsHeading").textContent=
- language==="so"?"Kooxaha":"Teams / Kooxaha";
- document.getElementById("playersHeading").textContent=
- language==="so"?"Ciyaartoyda":"Players / Ciyaartoyda";
- document.getElementById("welcome").textContent=
- language==="so"?"Maamulka JYL":"JYL Dashboard";
- document.getElementById("subtitle").textContent=
- language==="so"?"Maamul kooxaha iyo ciyaartoyda":"Manage teams and players";
-}
-
-db.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_OUT"){
-  document.getElementById("login").classList.remove("hidden");
-  document.getElementById("app").classList.add("hidden");
- }
-});
-async function resetPassword() {
   const email = document.getElementById("email").value.trim();
-
-  if (!email) {
-    alert("Please enter your email first.");
+  const password = document.getElementById("password").value;
+  const out = document.getElementById("loginMessage");
+  if(!email || !password){ out.textContent = "Enter email and password."; return; }
+  out.textContent = "Logging in...";
+  const {error} = await db.auth.signInWithPassword({email,password});
+  if(error){ out.textContent = error.message; return; }
+  await checkSession();
+}
+async function logout(){
+  await db.auth.signOut();
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+}
+async function checkSession(){
+  const {data:{session}} = await db.auth.getSession();
+  if(!session){
+    document.getElementById("login").classList.remove("hidden");
+    document.getElementById("app").classList.add("hidden");
     return;
   }
-
-  const { error } = await db.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin + window.location.pathname
-  });
-
-  if (error) {
-    alert(error.message);
-  } else {
-    alert("Password reset link sent. Check your Gmail.");
+  const {data:profile,error} = await db.from("profiles")
+    .select("full_name,role").eq("id",session.user.id).single();
+  if(error || !profile || !["owner","admin"].includes(profile.role)){
+    console.log("PROFILE ERROR:",error);
+    console.log("PROFILE DATA:",profile);
+    await db.auth.signOut();
+    document.getElementById("loginMessage").textContent =
+      "Account profile or permission not found. Contact the JYL owner.";
+    return;
   }
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("welcome").textContent = profile.full_name || "JYL Dashboard";
+  await loadData();
 }
-
-db.auth.onAuthStateChange((event) => {
-  if (event === "PASSWORD_RECOVERY") {
-    setTimeout(async () => {
+async function loadData(){
+  say("Loading...");
+  const t = await db.from("teams").select("*").order("team_name");
+  if(t.error){ say("Teams error: " + t.error.message); return; }
+  const p = await db.from("players").select("*").order("full_name");
+  if(p.error){ say("Players error: " + p.error.message); return; }
+  teams = t.data || [];
+  players = p.data || [];
+  document.getElementById("teamCount").textContent = teams.length;
+  document.getElementById("playerCount").textContent = players.length;
+  renderTeams();
+  if(selectedTeamId && teams.some(t => t.id === selectedTeamId)){
+    renderTeamDetails();
+  } else if(selectedTeamId){
+    closeTeam();
+  }
+  say("Data loaded successfully.");
+}
+function renderTeams(){
+  const box = document.getElementById("teamsList");
+  if(!teams.length){ box.textContent = "No teams registered yet."; return; }
+  box.innerHTML = teams.map(t => {
+    const count = players.filter(p => p.team_id === t.id).length;
+    return `<article class="team-card">
+      <h3>${safe(t.team_name)}</h3>
+      <div class="team-meta">${safe(t.location || "Location not added")}</div>
+      <div class="small">${t.founded_year ? "Founded: " + safe(t.founded_year) + " · " : ""}${count} Players</div>
+      <div class="actions" style="margin-top:12px">
+        <button onclick="openTeam('${t.id}')">View Team</button>
+        <button class="red" onclick="deleteTeam('${t.id}')">Delete</button>
+      </div>
+    </article>`;
+  }).join("");
+}
+function openTeam(id){
+  selectedTeamId = id;
+  document.getElementById("teamDetails").classList.remove("hidden");
+  document.getElementById("teamDetails").scrollIntoView({behavior:"smooth",block:"start"});
+  renderTeamDetails();
+}
+function closeTeam(){
+  selectedTeamId = null;
+  document.getElementById("teamDetails").classList.add("hidden");
+  hideForm("playerForm");
+}
+function renderTeamDetails(){
+  const team = teams.find(t => t.id === selectedTeamId);
+  if(!team) return;
+  document.getElementById("selectedTeamName").textContent = team.team_name;
+  const details = [team.location, team.founded_year ? "Founded " + team.founded_year : "", team.coach_name ? "Coach: " + team.coach_name : "", team.management ? "Management: " + team.management : ""].filter(Boolean);
+  document.getElementById("selectedTeamInfo").textContent = details.join(" · ");
+  document.getElementById("teamPlayersHeading").textContent = "Ciyaartoyda " + team.team_name;
+  renderTeamPlayers();
+}
+function openPlayerForm(){
+  if(!selectedTeamId){ say("Marka hore fur koox."); return; }
+  document.getElementById("playerForm").reset();
+  showForm("playerForm");
+  document.getElementById("playerName").focus();
+}
+function setPlayerView(view){
+  playerView = view;
+  document.getElementById("teamPlayersTable").classList.toggle("hidden",view !== "table");
+  document.getElementById("teamPlayersCards").classList.toggle("hidden",view !== "cards");
+  document.getElementById("tableViewBtn").classList.toggle("active",view === "table");
+  document.getElementById("cardsViewBtn").classList.toggle("active",view === "cards");
+  renderTeamPlayers();
+}
+function renderTeamPlayers(){
+  const tableBox = document.getElementById("teamPlayersTable");
+  const cardsBox = document.getElementById("teamPlayersCards");
+  if(!selectedTeamId) return;
+  const q = document.getElementById("teamPlayerSearch").value.toLowerCase();
+  const list = players.filter(p => p.team_id === selectedTeamId &&
+    (p.full_name || "").toLowerCase().includes(q));
+  if(!list.length){
+    tableBox.innerHTML = '<p class="small">Kooxdan weli ciyaaryahan laguma diiwaangelin.</p>';
+    cardsBox.innerHTML = '<p class="small">Kooxdan weli ciyaaryahan laguma diiwaangelin.</p>';
+    return;
+  }
+  tableBox.innerHTML = `<div class="table-wrap"><table>
+    <thead><tr><th>Magaca</th><th>Number</th><th>Position</th><th>Phone</th><th>Action</th></tr></thead>
+    <tbody>${list.map(p => `<tr>
+      <td><strong>${safe(p.full_name)}</strong></td>
+      <td>${p.jersey_number ? "#" + safe(p.jersey_number) : "—"}</td>
+      <td>${safe(p.position || "—")}</td>
+      <td>${safe(p.phone || "—")}</td>
+      <td><button class="red" onclick="deletePlayer('${p.id}')">Delete</button></td>
+    </tr>`).join("")}</tbody></table></div>`;
+  cardsBox.innerHTML = list.map(p => `<article class="player-card">
+    <div class="number">${p.jersey_number ? "#" + safe(p.jersey_number) : "JYL"}</div>
+    <h3>${safe(p.full_name)}</h3>
+    <div class="player-meta">
+      Position: ${safe(p.position || "Not set")}<br>
+      Date of birth: ${safe(p.date_of_birth || "Not set")}<br>
+      Phone: ${safe(p.phone || "Not set")}
+    </div>
+    <button class="red" onclick="deletePlayer('${p.id}')">Delete Player</button>
+  </article>`).join("");
+}
+document.getElementById("teamForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const {error} = await db.from("teams").insert({
+    team_name:document.getElementById("teamName").value.trim(),
+    founded_year:document.getElementById("foundedYear").value ? Number(document.getElementById("foundedYear").value) : null,
+    location:document.getElementById("teamLocation").value.trim() || null,
+    coach_name:document.getElementById("coachName").value.trim() || null,
+    management:document.getElementById("management").value.trim() || null
+  });
+  if(error){ say("Team save error: " + error.message); return; }
+  e.target.reset();
+  hideForm("teamForm");
+  await loadData();
+});
+document.getElementById("playerForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!selectedTeamId){ say("Marka hore fur kooxda."); return; }
+  const {error} = await db.from("players").insert({
+    full_name:document.getElementById("playerName").value.trim(),
+    team_id:selectedTeamId,
+    jersey_number:document.getElementById("jersey").value ? Number(document.getElementById("jersey").value) : null,
+    position:document.getElementById("position").value.trim() || null,
+    date_of_birth:document.getElementById("dob").value || null,
+    phone:document.getElementById("phone").value.trim() || null
+  });
+  if(error){ say("Player save error: " + error.message); return; }
+  e.target.reset();
+  hideForm("playerForm");
+  await loadData();
+  say("Ciyaaryahanka si guul leh ayaa loo kaydiyey.");
+});
+async function deleteTeam(id){
+  if(!confirm("Delete this team?")) return;
+  const {error} = await db.from("teams").delete().eq("id",id);
+  if(error){ say(error.message); return; }
+  if(selectedTeamId === id) closeTeam();
+  await loadData();
+}
+async function deletePlayer(id){
+  if(!confirm("Delete this player?")) return;
+  const {error} = await db.from("players").delete().eq("id",id);
+  if(error){ say(error.message); return; }
+  await loadData();
+}
+function toggleLanguage(){
+  language = language === "en" ? "so" : "en";
+  document.getElementById("teamsHeading").textContent = language === "so" ? "Kooxaha" : "Teams / Kooxaha";
+  document.getElementById("subtitle").textContent = language === "so" ? "Maamul kooxaha iyo ciyaartoydooda" : "Manage teams and their players";
+  document.getElementById("welcome").textContent = language === "so" ? "Maamulka JYL" : "JYL Dashboard";
+}
+async function resetPassword(){
+  const email = document.getElementById("email").value.trim();
+  if(!email){ alert("Please enter your email first."); return; }
+  const {error} = await db.auth.resetPasswordForEmail(email,{
+    redirectTo:window.location.origin + window.location.pathname
+  });
+  if(error) alert(error.message);
+  else alert("Password reset link sent. Check your Gmail.");
+}
+db.auth.onAuthStateChange((event)=>{
+  if(event === "SIGNED_OUT"){
+    document.getElementById("login").classList.remove("hidden");
+    document.getElementById("app").classList.add("hidden");
+  }
+  if(event === "PASSWORD_RECOVERY"){
+    setTimeout(async()=>{
       const newPassword = prompt("Enter your new password:");
-      if (!newPassword) return;
-
-      const { error } = await db.auth.updateUser({
-        password: newPassword
-      });
-
-      if (error) {
-        alert(error.message);
-      } else {
-        alert("Password changed successfully!");
-      }
-    }, 0);
+      if(!newPassword) return;
+      const {error} = await db.auth.updateUser({password:newPassword});
+      if(error) alert(error.message);
+      else alert("Password changed successfully!");
+    },0);
   }
 });
 checkSession();
