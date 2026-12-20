@@ -47,6 +47,9 @@ th{background:#f8fafc}
 .view-tabs button.active{background:var(--dark)}
 .form-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin:12px 0}
 .badge{display:inline-block;background:#dcfce7;color:#166534;padding:4px 8px;border-radius:20px;font-size:12px}
+.role-hidden{display:none!important}
+.user-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #e5e7eb;flex-wrap:wrap}
+.role-pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#dbeafe;color:#1e40af;font-size:12px;font-weight:bold}
 footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 @media(max-width:520px){.container{padding:10px}.card{padding:14px}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:25px}}
 </style>
@@ -86,13 +89,29 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
     <div class="stat blue">Total Players<strong id="playerCount">0</strong></div>
   </div>
 
+  <section id="userManagement" class="card hidden" style="margin-top:18px">
+    <div class="top"><h2>User Management / Maamulka Akoonnada</h2><span class="badge">OWNER ONLY</span></div>
+    <p class="small">Owner-ku wuxuu abuuri karaa Viewer oo keliya. Owner waa hal qof: adiga. Akoonnada waxaa lagu abuuraa Supabase backend ammaan ah.</p>
+    <form id="userForm" class="form-box">
+      <label>Full Name / Magaca</label><input id="newUserName" required>
+      <label>Email</label><input id="newUserEmail" type="email" required>
+      <label>Temporary Password / Password ku-meel-gaar ah</label><input id="newUserPassword" type="password" minlength="8" required>
+      <label>Role / Doorka</label>
+      <select id="newUserRole"><option value="viewer">Viewer</option></select>
+      <button type="submit">Create Account / Samee Akoon</button>
+    </form>
+    <div id="userManagementMessage" class="small"></div>
+    <h3>Existing Accounts / Akoonnada Jira</h3>
+    <div id="userList"><p class="small">Loading accounts...</p></div>
+  </section>
+
   <section class="card" style="margin-top:18px">
     <div class="top">
       <h2 id="teamsHeading">Teams / Kooxaha</h2>
-      <button onclick="showForm('teamForm')">+ Add Team</button>
+      <button class="write-only" onclick="showForm('teamForm')">+ Add Team</button>
     </div>
 
-    <form id="teamForm" class="form-box hidden">
+    <form id="teamForm" class="form-box hidden write-only">
       <label>Team Name / Magaca kooxda</label>
       <input id="teamName" required>
       <label>Founded Year / Sannadka la aasaasay</label>
@@ -122,9 +141,9 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
     <section class="card" style="margin-top:18px;background:#f8fafc;border:1px solid #e2e8f0;box-shadow:none">
       <div class="top">
         <h2 style="margin:0">Team Profile / Xogta Kooxda</h2>
-        <button class="blue" onclick="editTeam(selectedTeamId)">Edit Team Profile</button>
+        <button class="blue write-only" onclick="editTeam(selectedTeamId)">Edit Team Profile</button>
       </div>
-      <div style="margin-top:14px">
+      <div class="write-only" style="margin-top:14px">
         <img id="profileTeamLogo" class="profile-logo hidden" alt="Team logo">
         <div id="noTeamLogo" class="small">No team logo / Logo lama gelin</div>
         <label for="teamLogoFile">Team Logo / Astaanta kooxda</label>
@@ -144,10 +163,10 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 
     <div class="top" style="margin-top:18px">
       <h2 id="teamPlayersHeading">Ciyaartoyda kooxda</h2>
-      <button onclick="openPlayerForm()">+ Add Player</button>
+      <button class="write-only" onclick="openPlayerForm()">+ Add Player</button>
     </div>
 
-    <form id="playerForm" class="form-box hidden">
+    <form id="playerForm" class="form-box hidden write-only">
       <strong id="playerFormTitle">Diiwaangeli ciyaaryahan cusub</strong>
       <label>Player Name / Magaca ciyaaryahanka</label>
       <input id="playerName" required>
@@ -176,7 +195,7 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
         <button type="button" class="gray" onclick="closePlayerProfile()">Close</button>
       </div>
       <div id="playerProfileContent"></div>
-      <div class="form-box">
+      <div class="form-box write-only">
         <strong>Player Photo / Sawirka Ciyaaryahanka</strong>
         <label for="playerPhotoFile">Choose Photo / Dooro sawir</label>
         <input id="playerPhotoFile" type="file" accept="image/png,image/jpeg,image/webp">
@@ -204,6 +223,7 @@ let playerView = "table";
 let language = "en";
 let editingPlayerId = null;
 let editingTeamId = null;
+let currentProfile = null;
 
 function say(message){ document.getElementById("message").textContent = message || ""; }
 function safe(value){
@@ -226,6 +246,7 @@ async function login(){
 }
 async function logout(){
   await db.auth.signOut();
+  currentProfile = null;
   document.getElementById("app").classList.add("hidden");
   document.getElementById("login").classList.remove("hidden");
 }
@@ -238,7 +259,7 @@ async function checkSession(){
   }
   const {data:profile,error} = await db.from("profiles")
     .select("full_name,role").eq("id",session.user.id).single();
-  if(error || !profile || !["owner","admin"].includes(profile.role)){
+  if(error || !profile || !["owner","viewer"].includes(profile.role)){
     console.log("PROFILE ERROR:",error);
     console.log("PROFILE DATA:",profile);
     await db.auth.signOut();
@@ -248,9 +269,45 @@ async function checkSession(){
   }
   document.getElementById("login").classList.add("hidden");
   document.getElementById("app").classList.remove("hidden");
-  document.getElementById("welcome").textContent = profile.full_name || "JYL Dashboard";
+  currentProfile = profile;
+  document.getElementById("welcome").textContent = (profile.full_name || "JYL Dashboard") + " · " + String(profile.role).toUpperCase();
+  applyRoleAccess();
   await loadData();
 }
+function isOwner(){ return currentProfile?.role === "owner"; }
+function canManage(){ return currentProfile?.role === "owner"; }
+function applyRoleAccess(){
+  document.querySelectorAll(".write-only").forEach(el => el.classList.toggle("role-hidden", !canManage()));
+  document.getElementById("userManagement").classList.toggle("hidden", !isOwner());
+  if(isOwner()) loadUserList();
+}
+async function loadUserList(){
+  const box = document.getElementById("userList");
+  if(!isOwner()) return;
+  const {data,error} = await db.from("profiles").select("id,full_name,role,created_at").order("created_at");
+  if(error){ box.textContent = "User list error: " + error.message; return; }
+  box.innerHTML = (data || []).map(u => `<div class="user-row"><div><strong>${safe(u.full_name || "Unnamed user")}</strong><div class="small">${safe(u.id)}</div></div><span class="role-pill">${safe(u.role)}</span></div>`).join("") || '<p class="small">No accounts found.</p>';
+}
+document.getElementById("userForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!isOwner()){ document.getElementById("userManagementMessage").textContent = "Owner permission required."; return; }
+  const out = document.getElementById("userManagementMessage");
+  const payload = {
+    email: document.getElementById("newUserEmail").value.trim(),
+    password: document.getElementById("newUserPassword").value,
+    full_name: document.getElementById("newUserName").value.trim(),
+    role: document.getElementById("newUserRole").value
+  };
+  if(payload.password.length < 8){ out.textContent = "Password-ku waa inuu ugu yaraan 8 xaraf noqdaa."; return; }
+  out.textContent = "Creating account...";
+  const {data,error} = await db.functions.invoke("jyl-user-admin", {body:payload});
+  if(error){ out.textContent = "Account creation error: " + error.message + ". Hubi in Edge Function jyl-user-admin la deploy gareeyay."; return; }
+  if(data?.error){ out.textContent = "Account creation error: " + data.error; return; }
+  e.target.reset();
+  out.textContent = "Akoonka si guul leh ayaa loo sameeyay.";
+  await loadUserList();
+});
+
 async function loadData(){
   say("Loading...");
   const t = await db.from("teams").select("*").order("team_name");
@@ -281,8 +338,7 @@ function renderTeams(){
       <div class="small">${t.founded_year ? "Founded: " + safe(t.founded_year) + " · " : ""}${count} Players</div>
       <div class="actions" style="margin-top:12px">
         <button onclick="openTeam('${t.id}')">View Team</button>
-        <button class="blue" onclick="editTeam('${t.id}')">Edit Team</button>
-        <button class="red" onclick="deleteTeam('${t.id}')">Delete</button>
+        ${canManage() ? `<button class="blue" onclick="editTeam('${t.id}')">Edit Team</button><button class="red" onclick="deleteTeam('${t.id}')">Delete</button>` : ""}
       </div>
     </article>`;
   }).join("");
@@ -474,8 +530,7 @@ function renderTeamPlayers(){
       <td>${safe(p.phone || "—")}</td>
       <td>
         <button class="blue" onclick="viewPlayer('${p.id}')">Profile</button>
-        <button onclick="editPlayer('${p.id}')">Edit</button>
-        <button class="red" onclick="deletePlayer('${p.id}')">Delete</button>
+        ${canManage() ? `<button onclick="editPlayer('${p.id}')">Edit</button><button class="red" onclick="deletePlayer('${p.id}')">Delete</button>` : ""}
       </td>
     </tr>`).join("")}</tbody></table></div>`;
   cardsBox.innerHTML = list.map(p => `<article class="player-card">
@@ -489,8 +544,7 @@ function renderTeamPlayers(){
     </div>
     <div class="actions">
       <button class="blue" onclick="viewPlayer('${p.id}')">View Profile</button>
-      <button onclick="editPlayer('${p.id}')">Edit</button>
-      <button class="red" onclick="deletePlayer('${p.id}')">Delete Player</button>
+      ${canManage() ? `<button onclick="editPlayer('${p.id}')">Edit</button><button class="red" onclick="deletePlayer('${p.id}')">Delete Player</button>` : ""}
     </div>
   </article>`).join("");
 }
