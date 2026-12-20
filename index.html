@@ -115,6 +115,20 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
       <button class="gray" onclick="closeTeam()">← Back to Teams</button>
     </div>
 
+    <section class="card" style="margin-top:18px;background:#f8fafc;border:1px solid #e2e8f0;box-shadow:none">
+      <div class="top">
+        <h2 style="margin:0">Team Profile / Xogta Kooxda</h2>
+        <button class="blue" onclick="editTeam(selectedTeamId)">Edit Team Profile</button>
+      </div>
+      <div class="team-grid" style="margin-top:12px">
+        <article class="team-card"><div class="small">Founded Year / Sannadka la aasaasay</div><h3 id="profileFounded">—</h3></article>
+        <article class="team-card"><div class="small">Location / Goobta</div><h3 id="profileLocation">—</h3></article>
+        <article class="team-card"><div class="small">Coach / Tababaraha</div><h3 id="profileCoach">—</h3></article>
+        <article class="team-card"><div class="small">Management / Maamulka</div><h3 id="profileManagement">—</h3></article>
+      </div>
+      <div style="margin-top:12px"><strong>History & Notes / Taariikh iyo Faallooyin</strong><p id="profileHistory" class="small">—</p></div>
+    </section>
+
     <div class="top" style="margin-top:18px">
       <h2 id="teamPlayersHeading">Ciyaartoyda kooxda</h2>
       <button onclick="openPlayerForm()">+ Add Player</button>
@@ -289,6 +303,11 @@ function renderTeamDetails(){
   document.getElementById("selectedTeamName").textContent = team.team_name;
   const details = [team.location, team.founded_year ? "Founded " + team.founded_year : "", team.coach_name ? "Coach: " + team.coach_name : "", team.management ? "Management: " + team.management : ""].filter(Boolean);
   document.getElementById("selectedTeamInfo").textContent = details.join(" · ");
+  document.getElementById("profileFounded").textContent = team.founded_year || "Not added / Lama darin";
+  document.getElementById("profileLocation").textContent = team.location || "Not added / Lama darin";
+  document.getElementById("profileCoach").textContent = team.coach_name || "Not added / Lama darin";
+  document.getElementById("profileManagement").textContent = team.management || "Not added / Lama darin";
+  document.getElementById("profileHistory").textContent = team.history_notes || "No history or notes added / Taariikh ama faallo lama darin";
   document.getElementById("teamPlayersHeading").textContent = "Ciyaartoyda " + team.team_name;
   renderTeamPlayers();
 }
