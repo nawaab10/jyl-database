@@ -143,6 +143,14 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
     </div>
     <div id="teamPlayersTable"></div>
     <div id="teamPlayersCards" class="player-grid hidden"></div>
+    <section id="playerProfile" class="form-box hidden" style="margin-top:18px">
+      <div class="top">
+        <h2>Player Profile</h2>
+        <button type="button" class="gray" onclick="closePlayerProfile()">Close</button>
+      </div>
+      <div id="playerProfileContent"></div>
+      <button type="button" onclick="editPlayerFromProfile()">Edit Player</button>
+    </section>
   </section>
 
   <div id="message"></div>
@@ -160,6 +168,7 @@ let players = [];
 let selectedTeamId = null;
 let playerView = "table";
 let language = "en";
+let editingPlayerId = null;
 
 function say(message){ document.getElementById("message").textContent = message || ""; }
 function safe(value){
@@ -263,7 +272,10 @@ function renderTeamDetails(){
 }
 function openPlayerForm(){
   if(!selectedTeamId){ say("Marka hore fur koox."); return; }
+  editingPlayerId = null;
   document.getElementById("playerForm").reset();
+  document.getElementById("playerFormTitle").textContent = "Diiwaangeli ciyaaryahan cusub";
+  document.querySelector('#playerForm button[type="submit"]').textContent = "Save Player";
   showForm("playerForm");
   document.getElementById("playerName").focus();
 }
@@ -275,6 +287,43 @@ function setPlayerView(view){
   document.getElementById("cardsViewBtn").classList.toggle("active",view === "cards");
   renderTeamPlayers();
 }
+function viewPlayer(id){
+  const p = players.find(item => item.id === id);
+  if(!p) return;
+  document.getElementById("playerProfileContent").innerHTML = `
+    <h3>${safe(p.full_name)}</h3>
+    <p><strong>Team:</strong> ${safe(teams.find(t => t.id === p.team_id)?.team_name || "—")}</p>
+    <p><strong>Jersey Number:</strong> ${p.jersey_number ? "#" + safe(p.jersey_number) : "—"}</p>
+    <p><strong>Position:</strong> ${safe(p.position || "—")}</p>
+    <p><strong>Date of Birth:</strong> ${safe(p.date_of_birth || "—")}</p>
+    <p><strong>Phone:</strong> ${safe(p.phone || "—")}</p>
+    <p><strong>Notes:</strong> ${safe(p.notes || "—")}</p>`;
+  document.getElementById("playerProfile").dataset.playerId = id;
+  document.getElementById("playerProfile").classList.remove("hidden");
+  document.getElementById("playerProfile").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closePlayerProfile(){
+  document.getElementById("playerProfile").classList.add("hidden");
+}
+function editPlayerFromProfile(){
+  const id = document.getElementById("playerProfile").dataset.playerId;
+  if(id) editPlayer(id);
+}
+function editPlayer(id){
+  const p = players.find(item => item.id === id);
+  if(!p) return;
+  editingPlayerId = id;
+  document.getElementById("playerName").value = p.full_name || "";
+  document.getElementById("jersey").value = p.jersey_number ?? "";
+  document.getElementById("position").value = p.position || "";
+  document.getElementById("dob").value = p.date_of_birth || "";
+  document.getElementById("phone").value = p.phone || "";
+  document.getElementById("playerFormTitle").textContent = "Edit Player / Wax ka beddel ciyaaryahanka";
+  document.querySelector('#playerForm button[type="submit"]').textContent = "Update Player";
+  showForm("playerForm");
+  document.getElementById("playerForm").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
 function renderTeamPlayers(){
   const tableBox = document.getElementById("teamPlayersTable");
   const cardsBox = document.getElementById("teamPlayersCards");
@@ -294,7 +343,11 @@ function renderTeamPlayers(){
       <td>${p.jersey_number ? "#" + safe(p.jersey_number) : "—"}</td>
       <td>${safe(p.position || "—")}</td>
       <td>${safe(p.phone || "—")}</td>
-      <td><button class="red" onclick="deletePlayer('${p.id}')">Delete</button></td>
+      <td>
+        <button class="blue" onclick="viewPlayer('${p.id}')">Profile</button>
+        <button onclick="editPlayer('${p.id}')">Edit</button>
+        <button class="red" onclick="deletePlayer('${p.id}')">Delete</button>
+      </td>
     </tr>`).join("")}</tbody></table></div>`;
   cardsBox.innerHTML = list.map(p => `<article class="player-card">
     <div class="number">${p.jersey_number ? "#" + safe(p.jersey_number) : "JYL"}</div>
@@ -304,7 +357,11 @@ function renderTeamPlayers(){
       Date of birth: ${safe(p.date_of_birth || "Not set")}<br>
       Phone: ${safe(p.phone || "Not set")}
     </div>
-    <button class="red" onclick="deletePlayer('${p.id}')">Delete Player</button>
+    <div class="actions">
+      <button class="blue" onclick="viewPlayer('${p.id}')">View Profile</button>
+      <button onclick="editPlayer('${p.id}')">Edit</button>
+      <button class="red" onclick="deletePlayer('${p.id}')">Delete Player</button>
+    </div>
   </article>`).join("");
 }
 document.getElementById("teamForm").addEventListener("submit",async e=>{
@@ -324,19 +381,25 @@ document.getElementById("teamForm").addEventListener("submit",async e=>{
 document.getElementById("playerForm").addEventListener("submit",async e=>{
   e.preventDefault();
   if(!selectedTeamId){ say("Marka hore fur kooxda."); return; }
-  const {error} = await db.from("players").insert({
+  const playerData = {
     full_name:document.getElementById("playerName").value.trim(),
     team_id:selectedTeamId,
     jersey_number:document.getElementById("jersey").value ? Number(document.getElementById("jersey").value) : null,
     position:document.getElementById("position").value.trim() || null,
     date_of_birth:document.getElementById("dob").value || null,
     phone:document.getElementById("phone").value.trim() || null
-  });
-  if(error){ say("Player save error: " + error.message); return; }
+  };
+  const result = editingPlayerId
+    ? await db.from("players").update(playerData).eq("id",editingPlayerId)
+    : await db.from("players").insert(playerData);
+  if(result.error){ say("Player save error: " + result.error.message); return; }
+  editingPlayerId = null;
   e.target.reset();
   hideForm("playerForm");
+  document.getElementById("playerFormTitle").textContent = "Diiwaangeli ciyaaryahan cusub";
+  document.querySelector('#playerForm button[type="submit"]').textContent = "Save Player";
   await loadData();
-  say("Ciyaaryahanka si guul leh ayaa loo kaydiyey.");
+  say("Xogta ciyaaryahanka si guul leh ayaa loo kaydiyey.");
 });
 async function deleteTeam(id){
   if(!confirm("Delete this team?")) return;
